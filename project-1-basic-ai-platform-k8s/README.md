@@ -129,7 +129,7 @@ kubectl -n basic-ai-platform port-forward svc/grafana    3001:3001   # http://lo
 ```
 
 > The external model server must be reachable from cluster pods at
-> `aiServer.ip` (default `10.6.6.13`). Override with
+> `aiServer.ip` (default `10.6.6.12`). Override with
 > `--set aiServer.ip=<ip> --set localAi.baseUrl=http://<ip>:11434/v1`.
 
 Render without installing: `helm template bap . -f values-local.yaml -f values-secret.local.yaml`.

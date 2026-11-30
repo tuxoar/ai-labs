@@ -9,12 +9,12 @@
 # LiteLLM connects to localAi.baseUrl; Prometheus scrapes ip:9100/:9400 via a
 # ScrapeConfig (existing kube-prom) or static targets (bundled prometheus).
 aiServer:
-  ip: "10.6.6.13"
+  ip: "10.6.6.12"
   nodeExporterPort: 9100
   dcgmPort: 9400
 # LiteLLM points here. Keep the host in sync with aiServer.ip; path ends in /v1.
 localAi:
-  baseUrl: "http://10.6.6.13:11434/v1"
+  baseUrl: "http://10.6.6.12:11434/v1"
   apiKey: "none"
 
 # --- Secrets -----------------------------------------------------------------
