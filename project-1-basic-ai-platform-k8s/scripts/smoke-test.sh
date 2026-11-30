@@ -81,8 +81,8 @@ chat_models=$(echo "$models" | python3 -c "import sys,json;print(' '.join(m['id'
 embed_models=$(echo "$models" | python3 -c "import sys,json;print(' '.join(m['id'] for m in json.load(sys.stdin).get('data',[]) if m['id'].startswith('embed')))" 2>/dev/null)
 
 # 2. Chat completion against EVERY chat model (proves LiteLLM -> model server per model).
-# Tier-3 models (qwen3*, 24-81GB RAM offload) can take minutes on a COLD first
-# load, so they get a longer budget than the VRAM-resident tier.
+# The large qwen3* models (24-81GB) take a while to stream into VRAM on a COLD
+# first load (and may evict others first), so they get a longer budget.
 hr "chat completion — all chat models"
 for m in $chat_models; do
   case "$m" in qwen3|qwen3-next|qwen3.5) mt=600 ;; *) mt=180 ;; esac

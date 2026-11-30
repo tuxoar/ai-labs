@@ -3,7 +3,7 @@
 # expected via -f values-secret.local.yaml. Use values-local.yaml for a laptop
 # cluster or values-talos.yaml for the GitOps/Talos deployment.
 
-# --- The external model server (Ollama/vLLM on the RTX 5080 box) --------------
+# --- The external model server (Ollama on senai, RTX PRO 6000 96GB) -----------
 # Addressed by IP directly — NO in-cluster Service. (A selector-less Service would
 # need a hand-authored Endpoints/EndpointSlice, and ArgoCD here excludes both.)
 # LiteLLM connects to localAi.baseUrl; Prometheus scrapes ip:9100/:9400 via a

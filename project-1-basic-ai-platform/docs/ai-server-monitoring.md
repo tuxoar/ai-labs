@@ -16,7 +16,7 @@ and host CPU/RAM/disk** alongside the gateway metrics.
 |---|---|
 | Host | `ai-server` (reachable at `<ai-server>`) |
 | OS | Ubuntu (systemd) |
-| GPU | NVIDIA GeForce RTX 5080, 16 GB (Blackwell, `sm_120`) |
+| GPU | NVIDIA RTX PRO 6000 Blackwell Max-Q, 96 GB (GB202, `sm_120`) |
 | Driver | 595.71.05 |
 | Runs | Ollama (model server) |
 
@@ -152,7 +152,7 @@ sudo systemctl restart docker
 sudo docker run --rm --gpus all ubuntu nvidia-smi
 ```
 
-You should see the RTX 5080 listed. If this fails, fix it before continuing —
+You should see the RTX PRO 6000 listed. If this fails, fix it before continuing —
 dcgm-exporter cannot work without it.
 
 ---
@@ -160,7 +160,7 @@ dcgm-exporter cannot work without it.
 ## Part 4 — dcgm-exporter (GPU metrics)
 
 ```bash
-# Distroless DCGM 4.x image — required for Blackwell (RTX 5080). Browse tags at:
+# Distroless DCGM 4.x image — required for Blackwell (RTX PRO 6000). Browse tags at:
 #   https://catalog.ngc.nvidia.com/orgs/nvidia/containers/dcgm-exporter/tags
 DCGM_TAG=4.5.2-4.8.1-distroless
 
@@ -296,7 +296,7 @@ the ai-server).
 | Metric | Meaning |
 |---|---|
 | `DCGM_FI_DEV_GPU_UTIL` | GPU utilization % |
-| `DCGM_FI_DEV_FB_USED` / `DCGM_FI_DEV_FB_FREE` | VRAM used / free (MiB) — watch this against the 16 GB ceiling |
+| `DCGM_FI_DEV_FB_USED` / `DCGM_FI_DEV_FB_FREE` | VRAM used / free (MiB) — watch this against the 96 GB ceiling |
 | `DCGM_FI_DEV_GPU_TEMP` | GPU temperature °C |
 | `DCGM_FI_DEV_POWER_USAGE` | power draw (W) |
 | `DCGM_FI_DEV_SM_CLOCK` / `DCGM_FI_DEV_MEM_CLOCK` | clocks (MHz) |

@@ -117,14 +117,14 @@
       ]
     },
     {
-      "id": 20, "type": "row", "title": "GPU — ai-server (RTX 5080)",
+      "id": 20, "type": "row", "title": "GPU — ai-server (RTX PRO 6000 96GB)",
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 28 }, "collapsed": false, "panels": []
     },
     {
       "id": 21, "type": "gauge", "title": "VRAM Used",
       "gridPos": { "h": 5, "w": 5, "x": 0, "y": 29 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": { "defaults": { "unit": "bytes", "min": 0, "max": 17179869184, "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 13000000000 }, { "color": "red", "value": 15500000000 } ] } }, "overrides": [] },
+      "fieldConfig": { "defaults": { "unit": "bytes", "min": 0, "max": 103079215104, "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 80000000000 }, { "color": "red", "value": 95000000000 } ] } }, "overrides": [] },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "showThresholdMarkers": true },
       "targets": [ { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(DCGM_FI_DEV_FB_USED) * 1048576" } ]
     },
@@ -161,7 +161,7 @@
       "targets": [ { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "max(DCGM_FI_DEV_SM_CLOCK) * 1000000" } ]
     },
     {
-      "id": 26, "type": "timeseries", "title": "VRAM Used (watch vs 16 GB ceiling)",
+      "id": 26, "type": "timeseries", "title": "VRAM Used (watch vs 96 GB ceiling)",
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 34 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "bytes", "custom": { "drawStyle": "line", "fillOpacity": 15, "showPoints": "never" } }, "overrides": [ { "matcher": { "id": "byName", "options": "total" }, "properties": [ { "id": "custom.fillOpacity", "value": 0 }, { "id": "custom.lineStyle", "value": { "dash": [ 8, 6 ], "fill": "dash" } }, { "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } } ] } ] },

@@ -39,7 +39,7 @@ embed_models=$(echo "$models" | python3 -c "import sys,json;print(' '.join(m['id
 
 # 2. Chat completion against EVERY chat model (proves LiteLLM -> Ollama per model).
 # First call to a model is a cold load into VRAM, so the timeout is generous;
-# big/offloaded models (qwen3, anything Tier-3) are legitimately slow.
+# big models (qwen3*, Tier 2/3) are legitimately slow on a cold load.
 hr "chat completion — all chat models"
 for m in $chat_models; do
   case "$m" in qwen3|qwen3-next|qwen3.5) mt=600 ;; *) mt=180 ;; esac

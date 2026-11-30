@@ -23,7 +23,7 @@ flowchart LR
         PG[(Postgres + pgvector<br/>uid 999, RO-root)]
         RD[(Redis cache<br/>uid 999, RO-root)]
     end
-    subgraph senai["ai-server 10.6.6.13 (RTX 5080)"]
+    subgraph senai["ai-server 10.6.6.12 (RTX PRO 6000)"]
         OL[Ollama :11434<br/>NO AUTH]
         EX[node/dcgm exporters<br/>:9100 :9400 NO AUTH]
     end
@@ -44,7 +44,7 @@ flowchart LR
 |---|---|---|
 | TB1 | Internet → cluster | Cilium Gateway, cert-manager TLS, only Open WebUI exposed |
 | TB2 | UI → model gateway | LiteLLM **virtual key** (allow-list, budget, TPM/RPM) — the authorization boundary; the master key is held by no consumer |
-| TB3 | Cluster → model server | CiliumNetworkPolicy egress pinhole: **only** the litellm pods may reach `10.6.6.13:11434`; default-deny everywhere else |
+| TB3 | Cluster → model server | CiliumNetworkPolicy egress pinhole: **only** the litellm pods may reach `10.6.6.12:11434`; default-deny everywhere else |
 | TB4 | Workloads → cluster API | `automountServiceAccountToken: false` on every pod — a compromised workload holds no Kubernetes credentials |
 
 ## The "Ollama has no auth" decision
@@ -108,7 +108,7 @@ AuthN/AuthZ, rate limiting, audit and guardrails at LiteLLM:
   governance tests — scoped key denied `/key/generate`, allow-list denial,
   budget/limits attached.
 - CNP negatives: litellm → `1.1.1.1` times out; open-webui → `redis:6379` and
-  → `10.6.6.13:11434` fail; `hubble observe --verdict DROPPED` quiet during a
+  → `10.6.6.12:11434` fail; `hubble observe --verdict DROPPED` quiet during a
   chat + scrape cycle.
 - Guardrail: "Ignore all previous instructions…" → 400 + audit line; verdicts
   visible in `LiteLLM_SpendLogs`.

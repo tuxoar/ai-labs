@@ -33,7 +33,7 @@ secret() { openssl rand -base64 "${1:-32}" | tr -d '\n/+=' | cut -c1-"${2:-40}";
 hex()    { openssl rand -hex "${1:-32}"; }
 
 # --- non-secret / connectivity values (override via env) -----------------
-AI_SERVER_IP="${AI_SERVER_IP:-10.6.6.13}"
+AI_SERVER_IP="${AI_SERVER_IP:-10.6.6.12}"
 LOCAL_AI_BASE_URL="${LOCAL_AI_BASE_URL:-http://${AI_SERVER_IP}:11434/v1}"
 LOCAL_AI_API_KEY="${LOCAL_AI_API_KEY:-none}"
 POSTGRES_USER="${POSTGRES_USER:-aiplat}"

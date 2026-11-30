@@ -28,11 +28,11 @@ flowchart TB
         graf["Grafana<br/>:3001"]
     end
 
-    subgraph ai["ai-server — RTX 5080 16GB / 128GB RAM"]
+    subgraph ai["ai-server — RTX PRO 6000 96GB / 128GB RAM"]
         ollama["Ollama<br/>:11434"]
         node["node_exporter<br/>:9100"]
         dcgm["dcgm-exporter<br/>:9400"]
-        gpu{{"NVIDIA RTX 5080"}}
+        gpu{{"NVIDIA RTX PRO 6000 Blackwell Max-Q"}}
     end
 
     user --> webui
@@ -72,7 +72,7 @@ flowchart TB
 | **Redis** | internal `:6379` | LiteLLM response cache |
 | **Prometheus** | http://localhost:9090 | Metrics scraping (app + host + GPU) |
 | **Grafana** | http://localhost:3001 | Dashboards (default datasource pinned to `uid: prometheus`) |
-| **Ollama** *(external)* | `ai-server:11434` | Model server on the RTX 5080 box — consumed, not managed here |
+| **Ollama** *(external)* | `ai-server:11434` | Model server on the RTX PRO 6000 box — consumed, not managed here |
 
 ## Models
 
@@ -87,14 +87,15 @@ they map to real Ollama models on `ai-server`.
 | `qwen2.5` | qwen2.5:14b | 14B — strong general model |
 | `coder` | qwen2.5-coder:14b | Coding |
 | `deepseek-coder` | deepseek-coder-v2:16b | Coding (MoE) |
-| `qwen3` | qwen3.6:latest | 36B MoE — partial RAM offload, slower |
+| `qwen3` | qwen3.6:latest | 36B MoE (~24GB) — fully in VRAM |
 | `embed-nomic` | nomic-embed-text | 768-dim embeddings (RAG default) |
 | `embed-bge-m3` | bge-m3 | 1024-dim, hybrid (dense+sparse) |
 | `embed-arctic2` | snowflake-arctic-embed2 | 1024-dim, benchmark contender |
 
 > `kimi-k2` (cloud-proxied) is present but commented out — it needs `ollama signin`
-> on `ai-server`. See the GPU sizing rationale in the learning notes: the RTX 5080's
-> 16 GB fits ≤14B models fast; the 36B `qwen3` runs via CPU/RAM offload (hence slow).
+> on `ai-server`. GPU sizing: the RTX PRO 6000's 96 GB holds every listed model fully in
+> VRAM (largest, `qwen3.5`, is ~81 GB); big models evict smaller residents rather than
+> spilling to RAM. (The original 16 GB RTX 5080 forced CPU/RAM offload above 14B.)
 
 ## Quick start
 
@@ -126,14 +127,14 @@ Open **http://localhost:3000**, create the first (admin) account, pick a model
 - **Grafana** → http://localhost:3001 → folder **AI Platform** →
   **"LiteLLM — AI Gateway Overview"**. Panels: request rate, token throughput,
   p95 latency (model vs gateway overhead), cache hit ratio, plus **GPU** (VRAM vs
-  the 16 GB ceiling, utilization, temp, power) and **host** (CPU, memory, disk).
+  the 96 GB ceiling, utilization, temp, power) and **host** (CPU, memory, disk).
 - **Host + GPU metrics** require `node_exporter` and `dcgm-exporter` running on
   `ai-server` — see [`docs/ai-server-monitoring.md`](docs/ai-server-monitoring.md).
 - Check scrape health at http://localhost:9090/targets — `litellm`,
   `node-ai-server`, and `dcgm-ai-server` should all be **up**.
 
-Tip: load `qwen3` in Open WebUI and watch the VRAM gauge climb toward 16 GB — you
-can *see* the model spill from GPU to RAM, right next to the latency panel.
+Tip: load `qwen3.5` in Open WebUI and watch the VRAM gauge climb toward 96 GB — you
+can *see* it evict the smaller residents, right next to the latency panel.
 
 ## Repository layout
 
