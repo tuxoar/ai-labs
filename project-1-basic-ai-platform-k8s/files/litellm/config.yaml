@@ -7,8 +7,8 @@
 # Models on the Ollama server at 10.6.6.12 (senai). RTX PRO 6000 Blackwell Max-Q
 # 96GB + 128GB RAM. Every model below (Q4) fits fully in VRAM — no RAM offload —
 # so tiers are about VRAM FOOTPRINT, i.e. what else stays loaded alongside:
-#   Tier 1 (<=10GB)  co-resident daily drivers, fast cold load.
-#   Tier 2 (24-50GB) fits next to a couple of Tier 1 models.
+#   Tier 1 (<=20GB)  co-resident daily drivers, fast cold load.
+#   Tier 2 (24-65GB) fits next to a couple of Tier 1 models.
 #   Tier 3 (~81GB)   takes most of the card; loading it evicts nearly everything.
 # Ollama also caps residency at OLLAMA_MAX_LOADED_MODELS (default 3 per GPU).
 #
@@ -17,17 +17,17 @@
 # 1/2 per M tokens (in/out), Tier 2/3 3/6 per M (scarcer: a big model evicts the
 # VRAM residents), embeddings 0.1 per M. Budgets on keys are sized against these.
 model_list:
-  # --- Tier 1: small (<=10GB), co-resident chat (interactive daily drivers) ---
-  - model_name: llama3                 # 8B, original default
+  # --- Tier 1: small (<=20GB), co-resident chat (interactive daily drivers) ---
+  # `llama3` is the historical default name (smoke tests + clients call it), so it
+  # is kept as a stable ALIAS for the current daily driver rather than the old
+  # Llama 3 8B. Repoint here when the daily driver changes. Supports tools.
+  - model_name: llama3                 # alias -> qwen3.8:27b (was llama3:latest 8B)
     litellm_params:
-      model: openai/llama3:latest
+      model: openai/qwen3.8:27b
       api_base: os.environ/LOCAL_AI_BASE_URL
       api_key: os.environ/LOCAL_AI_API_KEY
       input_cost_per_token: 0.000001
       output_cost_per_token: 0.000002
-      # This Ollama model has no tool support; drop tools so Open WebUI requests
-      # that include them degrade to plain chat instead of a 400 from Ollama.
-      additional_drop_params: ["tools", "tool_choice"]
 
   - model_name: llama3.1               # 8B, newer than llama3
     litellm_params:
@@ -64,9 +64,9 @@ model_list:
       output_cost_per_token: 0.000002
 
   # --- Coding ---
-  - model_name: coder                  # Qwen2.5-Coder 14B
+  - model_name: coder                  # alias -> qwen3-coder:30b (was qwen2.5-coder:14b)
     litellm_params:
-      model: openai/qwen2.5-coder:14b
+      model: openai/qwen3-coder:30b
       api_base: os.environ/LOCAL_AI_BASE_URL
       api_key: os.environ/LOCAL_AI_API_KEY
       input_cost_per_token: 0.000001
@@ -89,7 +89,32 @@ model_list:
       input_cost_per_token: 0.000001
       output_cost_per_token: 0.000002
 
-  # --- Tier 2: large (24-50GB), fully in VRAM (reasoning / quality) ---
+  # Current-generation Tier 1 (added 2026-11 with the 96GB card): all support tools.
+  - model_name: qwen3.8                # 27B, ~18GB — daily driver; tools/thinking/vision, 256K
+    litellm_params:
+      model: openai/qwen3.8:27b
+      api_base: os.environ/LOCAL_AI_BASE_URL
+      api_key: os.environ/LOCAL_AI_API_KEY
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000002
+
+  - model_name: qwen3-coder            # 30B MoE (3.3B active), ~19GB — agentic coding, 256K
+    litellm_params:
+      model: openai/qwen3-coder:30b
+      api_base: os.environ/LOCAL_AI_BASE_URL
+      api_key: os.environ/LOCAL_AI_API_KEY
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000002
+
+  - model_name: gemma4                 # ~4B effective, small/fast — titles, tagging, classification; vision
+    litellm_params:
+      model: openai/gemma4:e4b
+      api_base: os.environ/LOCAL_AI_BASE_URL
+      api_key: os.environ/LOCAL_AI_API_KEY
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000002
+
+  # --- Tier 2: large (24-65GB), fully in VRAM (reasoning / quality) ---
   - model_name: qwen3                  # 36B MoE, ~24GB
     litellm_params:
       model: openai/qwen3.6:latest
@@ -101,6 +126,14 @@ model_list:
   - model_name: qwen3-next             # 80B MoE, ~50GB
     litellm_params:
       model: openai/qwen3-next:80b
+      api_base: os.environ/LOCAL_AI_BASE_URL
+      api_key: os.environ/LOCAL_AI_API_KEY
+      input_cost_per_token: 0.000003
+      output_cost_per_token: 0.000006
+
+  - model_name: gpt-oss                # 120B MoE (~5B active), ~65GB MXFP4 — reasoning; tools/thinking
+    litellm_params:
+      model: openai/gpt-oss:120b
       api_base: os.environ/LOCAL_AI_BASE_URL
       api_key: os.environ/LOCAL_AI_API_KEY
       input_cost_per_token: 0.000003
@@ -142,6 +175,13 @@ model_list:
   - model_name: embed-bge-m3           # 1024 dims, 8k ctx — hybrid (dense+sparse)
     litellm_params:
       model: openai/bge-m3:latest
+      api_base: os.environ/LOCAL_AI_BASE_URL
+      api_key: os.environ/LOCAL_AI_API_KEY
+      input_cost_per_token: 0.0000001
+
+  - model_name: embed-qwen3            # 2560 dims, 32k ctx — benchmark contender
+    litellm_params:
+      model: openai/qwen3-embedding:4b
       api_base: os.environ/LOCAL_AI_BASE_URL
       api_key: os.environ/LOCAL_AI_API_KEY
       input_cost_per_token: 0.0000001

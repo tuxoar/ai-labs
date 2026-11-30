@@ -81,15 +81,19 @@ they map to real Ollama models on `ai-server`.
 
 | Gateway name | Backend model | Notes |
 |---|---|---|
-| `llama3` / `llama3.1` | llama3 / llama3.1:8b | 8B — fast, VRAM-resident |
-| `gemma2` | gemma2:9b | 9B |
-| `phi4` | phi4 | 14B |
-| `qwen2.5` | qwen2.5:14b | 14B — strong general model |
-| `coder` | qwen2.5-coder:14b | Coding |
-| `deepseek-coder` | deepseek-coder-v2:16b | Coding (MoE) |
+| `llama3` | qwen3.8:27b | **Alias** for the current daily driver (was Llama 3 8B) |
+| `qwen3.8` | qwen3.8:27b | 27B (~18GB) — daily driver; tools, thinking, vision |
+| `gemma4` | gemma4:e4b | Small/fast — titles, tagging, classification |
+| `coder` | qwen3-coder:30b | **Alias** for the current coding model (was qwen2.5-coder:14b) |
+| `qwen3-coder` | qwen3-coder:30b | 30B MoE (~19GB) — agentic coding, 256K ctx |
+| `llama3.1` / `gemma2` / `phi4` / `qwen2.5` / `deepseek-coder` / `qwen3-8b` | (2024-era 8–16B) | Legacy, kept for comparison; slated for removal |
 | `qwen3` | qwen3.6:latest | 36B MoE (~24GB) — fully in VRAM |
+| `qwen3-next` | qwen3-next:80b | 80B MoE (~50GB) |
+| `gpt-oss` | gpt-oss:120b | 120B MoE (~65GB MXFP4) — reasoning; tools |
+| `qwen3.5` | qwen3.5:122b | 122B MoE (~81GB) — VRAM-exclusive, highest quality |
 | `embed-nomic` | nomic-embed-text | 768-dim embeddings (RAG default) |
 | `embed-bge-m3` | bge-m3 | 1024-dim, hybrid (dense+sparse) |
+| `embed-qwen3` | qwen3-embedding:4b | 2560-dim, 32k ctx — benchmark contender |
 | `embed-arctic2` | snowflake-arctic-embed2 | 1024-dim, benchmark contender |
 
 > `kimi-k2` (cloud-proxied) is present but commented out — it needs `ollama signin`
